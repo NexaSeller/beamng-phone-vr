@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121418">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Phone VR per BeamNG</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <main>
+    <h1>Phone VR</h1>
+    <p class="lede">Il telefono diventa il visore di BeamNG. Lo muovi e la testa nel gioco gira con lui. Sul PC vedi la stessa inquadratura.</p>
+    <p id="pc" class="status">Controllo del PC…</p>
+
+    <div class="panel">
+      <button id="install" type="button" hidden>Installa sul telefono</button>
+      <a class="button" href="visor.html">Apri il visore</a>
+      <a class="button ghost" href="http://127.0.0.1:9770/visor.html">Apri dal cavo USB</a>
+    </div>
+
+    <h2>Come si usa</h2>
+    <ol>
+      <li>La mod è già nel gioco. Chiudi BeamNG se è aperto e riaprilo.</li>
+      <li>Entra in una mappa. Si apre la finestra Phone VR: lasciala aperta.</li>
+      <li>Sul telefono Android attiva le opzioni sviluppatore (tocca 7 volte il numero build) e accendi Debug USB.</li>
+      <li>Collega il cavo, sul telefono premi Consenti, poi premi Installa su questa pagina oppure Aggiungi a schermata Home.</li>
+      <li>Apri Phone VR, premi Entra nel visore e tieni il telefono davanti agli occhi, in orizzontale.</li>
+      <li>Cammini dal PC con WASD. La testa la gira il telefono. Un tocco sullo schermo raddrizza lo sguardo.</li>
+    </ol>
+    <p class="note">Finché il visore è attivo sei a piedi e in prima persona. Per salire in macchina, premi Esci sul telefono.</p>
+    <p class="note">Su un telefono a 90 Hz il movimento della testa segue quel refresh. L’immagine arriva dal PC via USB: BeamNG disegna una sola camera, e le due lenti mostrano la stessa vista.</p>
+    <p class="note">Se il cavo non parte, sul PC avvia <strong>avvia-phone-vr-wifi.bat</strong> e sul telefono apri l’indirizzo che compare, stessa rete Wi-Fi. Su iPhone il cavo non fa da ponte: usa il Wi-Fi.</p>
+    <p class="note">Nel gioco tieni la visuale a schermo intero senza bordi, così il telefono riceve la finestra di BeamNG e non tutto il desktop.</p>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    let deferred;
+    const install = document.getElementById('install');
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferred = event;
+      install.hidden = false;
+    });
+    install.addEventListener('click', async () => {
+      if (!deferred) return;
+      deferred.prompt();
+      await deferred.userChoice;
+      deferred = null;
+      install.hidden = true;
+    });
+    const pc = document.getElementById('pc');
+    const socket = new WebSocket('ws://127.0.0.1:9770/ws');
+    socket.onopen = () => {
+      pc.innerHTML = '<span class="ok">PC collegato.</span> Puoi entrare nel visore.';
+    };
+    socket.onerror = () => {};
+    socket.onclose = () => {
+      if (!pc.querySelector('.ok')) {
+        pc.innerHTML = '<span class="bad">PC non raggiungibile.</span> Avvia BeamNG, lascia aperta la finestra Phone VR e collega il cavo.';
+      }
+    };
+  </script>
+</body>
+</html>

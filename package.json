@@ -1,0 +1,15 @@
+{
+  "name": "beamng-phone-vr",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Visore telefono per BeamNG.drive, collegato via USB",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "node-screenshots": "^0.2.7",
+    "sharp": "^0.35.6",
+    "ws": "^8.18.3"
+  }
+}

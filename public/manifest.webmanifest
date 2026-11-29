@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "BeamNG Phone VR",
+  "short_name": "Phone VR",
+  "description": "Visore del telefono per BeamNG.drive, collegato via USB.",
+  "start_url": "./visor.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#000000",
+  "theme_color": "#121418",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

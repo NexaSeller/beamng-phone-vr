@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Visore Phone VR</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <div class="wrap">
+    <h1>Visore</h1>
+    <p id="stats" class="status">Connessione al PC…</p>
+    <canvas id="view"></canvas>
+    <div class="row">
+      <button id="invYaw" class="ghost" type="button">Inverti sinistra/destra</button>
+      <button id="invPitch" class="ghost" type="button">Inverti alto/basso</button>
+    </div>
+    <button id="invRoll" class="ghost" type="button">Inverti inclinazione</button>
+    <button id="lens" class="ghost" type="button">Due lenti</button>
+    <button id="prova" class="ghost" type="button">Prova il movimento</button>
+    <button id="go" type="button">Entra nel visore</button>
+    <p class="hint">Sul PC cammini con WASD. Il telefono è la testa. Dentro il visore, un tocco centra lo sguardo. Tieni BeamNG a schermo intero senza bordi.</p>
+    <p class="hint"><a href="index.html">Torna alle istruzioni</a></p>
+    <button id="exit" type="button">Esci</button>
+  </div>
+  <script src="visor.js"></script>
+</body>
+</html>
