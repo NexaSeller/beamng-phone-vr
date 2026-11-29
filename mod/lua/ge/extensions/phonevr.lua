@@ -1,6 +1,7 @@
 -- Phone VR: riceve l'orientamento del telefono e tiene il giocatore a piedi, in prima persona.
 
 local M = {}
+M.dependencies = { 'ui_imgui' }
 local logTag = 'phonevr'
 local PORT = 9771
 
@@ -23,12 +24,23 @@ _G.phonevrState = state
 
 local udp
 local bridgeTried = false
+local menuOpen = false
+local menuPtr = nil
+local bridgeStatus = 'finestra Phone VR in avvio'
+local lastStatusRead = 0
 
 local function nowMs()
   if Engine and Engine.Platform and Engine.Platform.getSystemTimeMS then
     return Engine.Platform.getSystemTimeMS()
   end
   return math.floor(os.clock() * 1000)
+end
+
+local function userPath()
+  local user = FS and FS.getUserPath and FS:getUserPath() or ''
+  user = tostring(user):gsub('/', '\\')
+  if user ~= '' and user:sub(-1) ~= '\\' then user = user .. '\\' end
+  return user
 end
 
 local function say(text, seconds)
@@ -81,9 +93,7 @@ local function launchBridge()
     log('I', logTag, 'Ponte telefono gia attivo')
     return
   end
-  local user = FS and FS.getUserPath and FS:getUserPath() or ''
-  user = tostring(user):gsub('/', '\\')
-  if user ~= '' and user:sub(-1) ~= '\\' then user = user .. '\\' end
+  local user = userPath()
   local bat = user .. 'phonevr\\avvia-phone-vr.bat'
   local handle = io.open(bat, 'r')
   if not handle then
@@ -155,6 +165,69 @@ local function ensureWalking()
   end
 end
 
+local function writeCommand(text)
+  local handle = io.open(userPath() .. 'phonevr\\command.txt', 'w')
+  if not handle then return end
+  handle:write(text)
+  handle:close()
+end
+
+local function refreshBridgeStatus()
+  local now = nowMs()
+  if now - lastStatusRead < 500 then return end
+  lastStatusRead = now
+  local handle = io.open(userPath() .. 'phonevr\\status.json', 'r')
+  if not handle then
+    bridgeStatus = 'finestra Phone VR in avvio'
+    return
+  end
+  local body = handle:read('*a')
+  handle:close()
+  local ok, data = pcall(json.decode, body)
+  if ok and type(data) == 'table' and data.usb and data.usb ~= '' then
+    bridgeStatus = tostring(data.usb)
+  else
+    bridgeStatus = 'ponte attivo'
+  end
+end
+
+local function drawMenu()
+  local imgui = ui_imgui
+  if not imgui or not menuOpen then return end
+  if not menuPtr then menuPtr = imgui.BoolPtr(true) end
+  local flags = imgui.WindowFlags_AlwaysAutoResize or 0
+  local shown = imgui.Begin('Phone VR', menuPtr, flags)
+  if shown then
+    imgui.Text('BeamNG e\' aperto.')
+    if state.connected then
+      imgui.Text('Telefono: collegato, visore attivo.')
+    else
+      imgui.Text('Telefono: in attesa del visore.')
+    end
+    imgui.Text('Collegamento: ' .. bridgeStatus)
+    imgui.Text('Maiusc+L chiude il menu.')
+    imgui.Text('Sul telefono installa Phone VR.apk e tieni il cavo USB.')
+    if imgui.Button('Centra lo sguardo') then
+      writeCommand('recenter')
+    end
+    if imgui.Button('Riapri il collegamento') then
+      bridgeTried = false
+      pcall(launchBridge)
+    end
+    if imgui.Button('Chiudi') then
+      menuOpen = false
+      menuPtr[0] = false
+    end
+  end
+  imgui.End()
+  if menuPtr and not menuPtr[0] then menuOpen = false end
+end
+
+local function toggleMenu()
+  menuOpen = not menuOpen
+  if menuPtr then menuPtr[0] = menuOpen end
+end
+
 local function onUpdate()
   pullUdp()
   if state.connected and nowMs() - state.lastMs > 600 then
@@ -175,6 +248,8 @@ local function onUpdate()
     end
     state.announced = false
   end
+  refreshBridgeStatus()
+  drawMenu()
 end
 
 local function onClientEndMission()
@@ -185,10 +260,12 @@ end
 local function onExtensionLoaded()
   openSocket()
   pcall(launchBridge)
+  say('Phone VR pronto. Maiusc+L apre il menu.', 6)
   log('I', logTag, 'Phone VR caricato')
   return true
 end
 
+M.toggleMenu = toggleMenu
 M.onExtensionLoaded = onExtensionLoaded
 M.onUpdate = onUpdate
 M.onClientEndMission = onClientEndMission

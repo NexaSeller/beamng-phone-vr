@@ -1,0 +1,11 @@
+{
+  "phonevrMenu": {
+    "cat": "general",
+    "order": 80,
+    "ctx": "tlua",
+    "onDown": "extensions.phonevr.toggleMenu()",
+    "actionMap": "Global",
+    "title": "Phone VR",
+    "desc": "Apre il menu Phone VR"
+  }
+}

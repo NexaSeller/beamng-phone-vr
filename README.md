@@ -6,10 +6,10 @@ La mod è in `mod/` e va in `BeamNG.drive/mods/unpacked/phonevr`. Sul PC è già
 
 ## Uso
 
-1. Riavvia BeamNG ed entra in una mappa. La mod apre la finestra Phone VR.
-2. Sul telefono Android attiva Debug USB, collega il cavo e accetta il permesso.
-3. Installa la pagina [Phone VR](https://nexaseller.github.io/beamng-phone-vr/) oppure, sul telefono, apri `http://127.0.0.1:9770`.
-4. Premi **Entra nel visore**. Cammini dal PC con WASD.
+1. Riavvia BeamNG ed entra in una mappa. Nel gioco premi Maiusc+L per il menu.
+2. Dal telefono scarica l'APK su [Phone VR](https://nexaseller.github.io/beamng-phone-vr/) e installalo.
+3. Attiva Debug USB, collega il cavo e accetta il permesso.
+4. Apri l'app e premi **Entra nel visore**. Cammini dal PC con WASD.
 
 Finché il visore è attivo sei a piedi e in prima persona. Esci dal visore per guidare.
 

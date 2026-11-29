@@ -165,14 +165,30 @@ function statusPayload() {
   };
 }
 
+const statusFile = path.join(__dirname, 'status.json');
+const commandFile = path.join(__dirname, 'command.txt');
+
 setInterval(() => {
   captureFps = frameCount;
   frameCount = 0;
   const payload = JSON.stringify(statusPayload());
+  fs.writeFile(statusFile, payload, () => {});
   for (const ws of clients) {
     if (ws.readyState === 1) ws.send(payload);
   }
 }, 1000);
+
+setInterval(() => {
+  fs.readFile(commandFile, 'utf8', (err, text) => {
+    if (err || !text) return;
+    fs.unlink(commandFile, () => {});
+    if (text.trim() !== 'recenter') return;
+    const note = JSON.stringify({ t: 'recenter' });
+    for (const ws of clients) {
+      if (ws.readyState === 1) ws.send(note);
+    }
+  });
+}, 200);
 
 function run(file, args, timeout) {
   return new Promise((resolve) => {
@@ -248,8 +264,9 @@ function lanAddresses() {
 function printBanner() {
   console.log('');
   console.log('Phone VR per BeamNG');
-  console.log('Sul telefono, col cavo USB, apri  http://127.0.0.1:9770');
-  console.log('Oppure installa la pagina  https://nexaseller.github.io/beamng-phone-vr/');
+  console.log('BeamNG puo restare aperto. Nel gioco premi Maiusc+L.');
+  console.log('Sul telefono installa l\'APK e tieni il cavo USB.');
+  console.log('Pagina: https://nexaseller.github.io/beamng-phone-vr/');
   if (wifi) {
     for (const ip of lanAddresses()) {
       console.log('Wi-Fi: sul telefono apri  http://' + ip + ':' + PORT);

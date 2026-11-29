@@ -2,3 +2,7 @@ node_modules/
 tools/
 *.log
 test-frame.jpg
+status.json
+command.txt
+android/build/
+*.apk.idsig

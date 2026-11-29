@@ -186,7 +186,7 @@ function connect() {
     socket.send(JSON.stringify({ t: 'watch', video: true }));
   };
   socket.onclose = () => {
-    link = 'PC non raggiungibile';
+    link = 'cavo USB non collegato';
     active = false;
     setTimeout(connect, 1500);
   };
@@ -195,6 +195,10 @@ function connect() {
     if (typeof event.data === 'string') {
       try {
         const msg = JSON.parse(event.data);
+        if (msg.t === 'recenter') {
+          recenter();
+          return;
+        }
         if (msg.t === 'status') {
           captureFps = msg.fps || 0;
           game = !!msg.game;
