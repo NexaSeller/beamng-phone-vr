@@ -13,7 +13,7 @@ const PORT = 9770;
 const UDP_PORT = 9771;
 const wifi = process.argv.includes('--wifi');
 const HOST = wifi ? '0.0.0.0' : '127.0.0.1';
-const PUBLIC_DIR = path.join(__dirname, 'public');
+const PUBLIC_DIR = path.join(__dirname, 'docs');
 const ADB = path.join(__dirname, 'tools', 'platform-tools', 'adb.exe');
 
 const TYPES = {
